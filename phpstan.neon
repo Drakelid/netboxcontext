@@ -1,0 +1,33 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - src
+    tmpDir: .phpstan-cache
+    scanFiles:
+        - phpstan-stubs/librenms.stub
+    universalObjectCratesClasses:
+        - Illuminate\Database\Eloquent\Model
+
+    # Larastan boots a Testbench app per worker and they race on
+    # bootstrap/cache/services.php on Windows. A package this size analyses in
+    # seconds single-process.
+    parallel:
+        maximumNumberOfProcesses: 1
+
+    ignoreErrors:
+        # The `netboxcontext::` view namespace is registered at runtime by the
+        # service provider's boot(), whose signature requires LibreNMS's
+        # PluginManagerInterface. Larastan's bare Testbench app cannot boot that
+        # provider, so no view in the namespace resolves during analysis.
+        # RouteSmokeTest renders every one of these views against both an empty
+        # and a populated database, so a bad view string fails the build there.
+        -
+            identifier: argument.type
+            message: '#Parameter \#1 \$view of function view expects view-string\|null, string given\.#'
+            paths:
+                - src/Http/Controllers
+                - src/Hooks

@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @property int $device_id
+ * @property string $hostname
+ * @property string|null $sysName
+ * @property string|null $display
+ * @property string|null $ip
+ * @property string|null $overwrite_ip
+ * @property string|null $hardware
+ * @property string|null $serial
+ * @property string|null $os
+ * @property string|null $version
+ * @property string|null $features
+ * @property bool $status
+ */
+class Device extends Model
+{
+}
+
+/**
+ * @property int $port_id
+ * @property int $device_id
+ * @property string|null $ifName
+ * @property string|null $ifDescr
+ * @property string|null $ifAlias
+ * @property int|null $ifIndex
+ * @property int|null $ifSpeed
+ * @property int|null $ifHighSpeed
+ * @property int|null $ifMtu
+ * @property string|null $ifType
+ * @property mixed $ifAdminStatus
+ * @property mixed $ifOperStatus
+ */
+class Port extends Model
+{
+}
+
+class User extends \Illuminate\Foundation\Auth\User
+{
+    public function hasRole(string $role): bool
+    {
+    }
+
+    public function hasPermissionTo(string $permission): bool
+    {
+    }
+}
+
+namespace App\Plugins\Hooks;
+
+use App\Models\Port;
+use App\Models\User;
+
+/**
+ * LibreNMS's abstract port tab hook. Only extended by Hooks\PortTabMenu, which
+ * exists so the port page's "Plugins" tab becomes reachable.
+ */
+abstract class PortTabHook implements \LibreNMS\Interfaces\Plugins\Hooks\PortTabHook
+{
+    /** @var string */
+    public $view = 'resources.views.port-tab';
+
+    public function authorize(User $user, Port $port): bool
+    {
+    }
+
+    /** @return array<string, mixed> */
+    public function data(Port $port): array
+    {
+    }
+}

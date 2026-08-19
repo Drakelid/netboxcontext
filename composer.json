@@ -1,0 +1,67 @@
+{
+    "name": "drakelid/librenms-netbox-context",
+    "description": "LibreNMS NetBox Context - NetBox device, interface, cabling and circuit context inside LibreNMS device and port views",
+    "type": "library",
+    "license": "GPL-3.0-or-later",
+    "keywords": ["librenms", "plugin", "netbox", "dcim", "ipam", "network", "source-of-truth"],
+    "homepage": "https://github.com/Drakelid/librenms-netbox-context",
+    "support": {
+        "issues": "https://github.com/Drakelid/librenms-netbox-context/issues",
+        "source": "https://github.com/Drakelid/librenms-netbox-context"
+    },
+    "authors": [
+        {
+            "name": "Drakelid",
+            "homepage": "https://github.com/Drakelid"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*",
+        "illuminate/contracts": "^11.0 || ^12.0",
+        "illuminate/support": "^11.0 || ^12.0",
+        "librenms/plugin-interfaces": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "LibreNMS\Plugins\NetBoxContext\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LibreNMS\Plugins\NetBoxContext\Tests\\": "tests/"
+        }
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/framework": "^12.10",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.0"
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite unit",
+        "test:feature": "phpunit --testsuite feature",
+        "test:scale": "phpunit --testsuite scale",
+        "lint": "pint --test",
+        "fix": "pint",
+        "analyse": "phpstan analyse"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "LibreNMS\Plugins\NetBoxContext\NetBoxContextServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

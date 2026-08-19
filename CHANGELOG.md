@@ -1,0 +1,94 @@
+# Changelog
+
+All notable changes to LibreNMS NetBox Context are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-08-19
+
+First release. A read-only NetBox context and comparison integration for
+LibreNMS.
+
+### Added
+
+- **NetBox device context panel** on the LibreNMS device overview: status,
+  site, location, role, tenant, manufacturer, model, serial, asset tag, rack
+  and position, primary and out-of-band IPs, platform, tags and selected
+  custom fields, with a direct link to the object in NetBox.
+- **NetBox interface context tab** on the LibreNMS port page: name, label,
+  description, type, configured speed, MTU, enabled state, 802.1Q mode,
+  untagged and tagged VLANs, assigned IP addresses, VRF, custom fields.
+- **Physical connection context**: the far end of a cable as NetBox traces it,
+  including cable label, status and type. Terminations that are not device
+  interfaces — front ports, rear ports, circuit terminations — are described as
+  what they are rather than presented as a device interface.
+- **Circuit context** where an interface's path terminates on a circuit:
+  circuit ID, provider, type, status, tenant, committed rate and description.
+- **Consistency comparison** of NetBox intent against LibreNMS observation, for
+  hostname, management IP, serial number, hardware model and platform on
+  devices, and speed, MTU, description and administrative state on interfaces.
+- **Device matching**: persisted mapping, manual mapping, exact hostname,
+  primary IPv4/IPv6, unique short hostname, and optional serial number. Every
+  step requires a unique candidate; ambiguity is reported, never guessed.
+- **Interface matching**: persisted mapping, manual mapping, exact interface
+  name, and an extensible vendor abbreviation normalisation
+  (`Te1/1/1` = `TenGigabitEthernet1/1/1`), always scoped to the device's own
+  NetBox object.
+- **Manual and locked mappings**, which automatic matching never overrides.
+- **Scheduled synchronisation** of devices, interfaces, cabling, interface
+  addresses and circuits, with per-dataset intervals, paginated API access,
+  chunked bulk upserts and content hashing so unchanged objects are not
+  rewritten.
+- **Safe reconciliation**: objects NetBox did not return are marked stale only
+  after a run that traversed its whole dataset, and are never deleted.
+- **Cache staleness** shown on every panel, with a configurable threshold.
+- **Status page and `netbox-context:status`**: connection details, NetBox
+  version, cache counts, mapping tallies and recent synchronisation runs.
+- **Connection test** covering reachability, TLS, authentication and read
+  access to each endpoint the plugin uses.
+- **Administrative pages** for device and interface mappings, including
+  unmatched and ambiguous lists and manual mapping management.
+- **Console commands**: `netbox-context:test`, `netbox-context:sync`
+  (`--devices`, `--interfaces`, `--circuits`, `--full`, `--due`, `--no-match`),
+  `netbox-context:match` (`--device=`, `--prune`) and `netbox-context:status`.
+- Encrypted-at-rest API token storage, with environment variables taking
+  precedence and an empty settings field meaning "keep the current token".
+
+### Migrations
+
+- `netbox_context_devices`
+- `netbox_context_interfaces`
+- `netbox_context_circuits`
+- `netbox_context_device_mappings`
+- `netbox_context_interface_mappings`
+- `netbox_context_sync_runs`
+- `netbox_context_settings`
+
+All create-only and guarded with `hasTable`; no LibreNMS core table is
+modified and no foreign key is added to one.
+
+### Requirements
+
+- LibreNMS 24.9.0 or later — the first release that ships
+  `librenms/plugin-interfaces`, which this package's hooks implement.
+  Developed and reviewed against 26.7.0.
+- PHP 8.2 or later
+- NetBox 3.5 or later, including 4.x
+
+### Security
+
+- Read-only NetBox permissions are sufficient; the plugin never writes to
+  NetBox.
+- TLS verification is on by default and can only be disabled by an
+  administrator, with the consequence stated in the UI.
+- Redirects are never followed automatically; a redirect to another host is
+  refused so the API token is not forwarded to it.
+- All plugin routes require authentication; administrative routes require
+  `netbox-context.admin` (which LibreNMS `plugin.admin` holders and
+  administrators inherit), and state-changing requests carry CSRF protection.
+- Device and port panels defer to LibreNMS's own device and port policies, so
+  the plugin never widens what a user can see.
+- The API token is never rendered, logged, or returned to the browser.
+
+[1.0.0]: https://github.com/Drakelid/librenms-netbox-context/releases/tag/v1.0.0

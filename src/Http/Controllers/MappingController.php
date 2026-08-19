@@ -19,6 +19,7 @@ use LibreNMS\Plugins\NetBoxContext\Models\NetBoxDevice;
 use LibreNMS\Plugins\NetBoxContext\Models\NetBoxInterface;
 use LibreNMS\Plugins\NetBoxContext\Services\Matching\InterfaceMatcher;
 use LibreNMS\Plugins\NetBoxContext\Services\Matching\MatchingService;
+use LibreNMS\Plugins\NetBoxContext\Support\Installation;
 
 /**
  * Administrative mapping management.
@@ -33,6 +34,11 @@ class MappingController extends Controller
     public function devices(Request $request): View
     {
         $this->authorize('netbox-context.view');
+
+        $missing = Installation::missingTables();
+        if ($missing !== []) {
+            return view('netboxcontext::admin.not-installed', ['missing' => $missing]);
+        }
 
         $state = $request->query('state');
         $state = is_string($state) ? MappingState::tryFrom($state) : null;
@@ -145,6 +151,11 @@ class MappingController extends Controller
     public function interfaces(Request $request): View
     {
         $this->authorize('netbox-context.view');
+
+        $missing = Installation::missingTables();
+        if ($missing !== []) {
+            return view('netboxcontext::admin.not-installed', ['missing' => $missing]);
+        }
 
         $state = $request->query('state');
         $state = is_string($state) ? MappingState::tryFrom($state) : null;

@@ -130,25 +130,40 @@ class SettingStore
         return is_string($env) && trim($env) !== '';
     }
 
-    /** Store a value, encrypting it when the key is a secret. */
+    /**
+     * Store a value, encrypting it when the key is a secret.
+     *
+     * A write before the migrations have run is reported, not fatal: the
+     * connection test records the NetBox version through here, and a
+     * diagnostic command must not die trying to cache a detail.
+     */
     public function set(string $key, mixed $value): void
     {
         $encrypted = in_array($key, self::SECRET_KEYS, true);
 
-        Setting::query()->updateOrCreate(
-            ['key' => $key],
-            [
-                'value' => $encrypted && is_string($value) ? Crypt::encryptString($value) : $this->encode($value),
-                'is_encrypted' => $encrypted,
-            ],
-        );
+        try {
+            Setting::query()->updateOrCreate(
+                ['key' => $key],
+                [
+                    'value' => $encrypted && is_string($value) ? Crypt::encryptString($value) : $this->encode($value),
+                    'is_encrypted' => $encrypted,
+                ],
+            );
+        } catch (QueryException) {
+            Log::warning('netbox-context: could not store setting; the plugin tables are missing. Run: php artisan migrate --force');
+        }
 
         $this->flush();
     }
 
     public function forget(string $key): void
     {
-        Setting::query()->where('key', $key)->delete();
+        try {
+            Setting::query()->where('key', $key)->delete();
+        } catch (QueryException) {
+            // Nothing stored means nothing to forget.
+        }
+
         $this->flush();
     }
 

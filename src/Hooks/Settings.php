@@ -8,6 +8,7 @@ use LibreNMS\Interfaces\Plugins\Hooks\SettingsHook;
 use LibreNMS\Plugins\NetBoxContext\Services\Api\NetBoxApiClient;
 use LibreNMS\Plugins\NetBoxContext\Services\SettingStore;
 use LibreNMS\Plugins\NetBoxContext\Services\StatusService;
+use LibreNMS\Plugins\NetBoxContext\Support\Installation;
 
 /**
  * The settings panel LibreNMS renders on its plugin admin page.
@@ -35,6 +36,11 @@ class Settings implements SettingsHook
             'store' => $store,
             'status' => $status->snapshot(),
             'configured' => $client->isConfigured(),
+            // Installing the package does not run migrations; the panel says
+            // so rather than failing on the first query against a missing
+            // table. LibreNMS's per-hook try/catch cannot help here, because
+            // the panel is rendered after this hook returns.
+            'missingTables' => Installation::missingTables(),
         ];
     }
 }

@@ -6,6 +6,7 @@ namespace LibreNMS\Plugins\NetBoxContext\Console;
 
 use Illuminate\Console\Command;
 use LibreNMS\Plugins\NetBoxContext\Services\Matching\MatchingService;
+use LibreNMS\Plugins\NetBoxContext\Support\Installation;
 
 class MatchCommand extends Command
 {
@@ -17,6 +18,14 @@ class MatchCommand extends Command
 
     public function handle(MatchingService $matching): int
     {
+        // Scheduled daily, so the same rule as the sync command: a plugin
+        // whose migrations have not run is a skip, not a nightly alert.
+        if (Installation::missingTables() !== []) {
+            $this->warn('The plugin database tables are missing. Run: php artisan migrate --force');
+
+            return self::SUCCESS;
+        }
+
         $device = $this->option('device');
         $stats = $matching->matchAll(is_numeric($device) ? (int) $device : null);
 

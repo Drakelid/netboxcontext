@@ -13,6 +13,7 @@ use LibreNMS\Plugins\NetBoxContext\Services\SettingStore;
 use LibreNMS\Plugins\NetBoxContext\Services\Sync\CircuitSyncService;
 use LibreNMS\Plugins\NetBoxContext\Services\Sync\DeviceSyncService;
 use LibreNMS\Plugins\NetBoxContext\Services\Sync\InterfaceSyncService;
+use LibreNMS\Plugins\NetBoxContext\Support\Installation;
 
 /**
  * The synchronisation entry point for cron, the LibreNMS scheduler and
@@ -41,10 +42,23 @@ class SyncCommand extends Command
         CircuitSyncService $circuits,
         MatchingService $matching,
     ): int {
-        if (! $client->isConfigured()) {
-            $this->error('NetBox is not configured. Set the URL and API token first (netbox-context:test).');
+        // Nothing to do is not a failure. This command runs from the
+        // scheduler every few minutes, and a non-zero exit makes Laravel log a
+        // CRITICAL each time — so an operator who has installed the plugin but
+        // not configured it yet would get an alert storm about a state they
+        // are in the middle of fixing. `netbox-context:test` is the command
+        // that reports configuration problems with an exit code.
+        $missing = Installation::missingTables();
+        if ($missing !== []) {
+            $this->warn('The plugin database tables are missing. Run: php artisan migrate --force');
 
-            return self::FAILURE;
+            return self::SUCCESS;
+        }
+
+        if (! $client->isConfigured()) {
+            $this->line('NetBox is not configured yet; nothing to synchronise. Set the URL and API token, then run netbox-context:test.');
+
+            return self::SUCCESS;
         }
 
         $selected = $this->selection($settings, [

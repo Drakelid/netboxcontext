@@ -5,6 +5,37 @@ All notable changes to LibreNMS NetBox Context are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-08-19
+
+### Fixed
+
+- **The scheduler logged a CRITICAL every five minutes on an unconfigured
+  install.** `netbox-context:sync` exited non-zero when NetBox was not
+  configured, so Laravel's scheduler reported
+  `Scheduled command [... netbox-context:sync --due] failed with exit code [1]`
+  on every tick. Having nothing to do is not a failure: the sync and match
+  commands now skip with a clear message and exit 0 when the plugin is
+  unconfigured or its migrations have not run. `netbox-context:test` remains
+  the command that reports configuration problems through its exit code.
+
+- **The plugin's own pages returned HTTP 500 when its migrations had not been
+  run.** Installing the package with Composer does not create its tables, and
+  the status and mapping pages queried them unguarded. They now detect the
+  missing tables and render the `migrate` command to run. The settings panel
+  shows the same warning inline — it is rendered after the settings hook
+  returns, so LibreNMS's per-hook try/catch cannot protect it.
+
+- The status page catches any other failure and reports it on the page rather
+  than becoming a 500. A diagnostic page that hides the diagnosis is worse
+  than useless.
+
+- `SettingStore` writes no longer fatal when the settings table is absent.
+
+### Added
+
+- `Support\Installation`, which reports exactly which plugin tables are
+  missing and treats an unreachable database as "do not query".
+
 ## [1.0.1] - 2026-08-19
 
 ### Fixed
@@ -113,5 +144,6 @@ modified and no foreign key is added to one.
   the plugin never widens what a user can see.
 - The API token is never rendered, logged, or returned to the browser.
 
+[1.0.2]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.2
 [1.0.1]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.0

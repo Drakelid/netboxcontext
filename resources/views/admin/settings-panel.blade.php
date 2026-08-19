@@ -65,6 +65,15 @@
 <div style="margin: 15px;">
     <h4>NetBox Context</h4>
 
+    @if(!empty($missingTables))
+        <div class="alert alert-warning">
+            <strong>The plugin's database tables are missing.</strong>
+            Installing the package does not create them. Run
+            <code>sudo -u librenms php artisan migrate --force</code> in <code>/opt/librenms</code>,
+            then reload this page. Saving settings will not work until then.
+        </div>
+    @endif
+
     @if(session('netbox-context-status'))
         <div class="alert alert-info">{{ session('netbox-context-status') }}</div>
     @endif

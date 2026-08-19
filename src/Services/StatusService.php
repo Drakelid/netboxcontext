@@ -60,6 +60,10 @@ class StatusService
             'url_error' => $urlError,
             // Never the token itself, and never a prefix of it.
             'token' => Redactor::mask($this->settings->tokenIsConfigured() ? 'configured' : null),
+            // An explicit flag: the display string above says "not configured"
+            // when absent, and both forms contain the word "configured", so it
+            // is not something a view can test.
+            'token_configured' => $this->settings->tokenIsConfigured(),
             'token_source' => $this->settings->tokenComesFromEnvironment() ? 'environment' : 'plugin settings',
             'verify_tls' => $this->settings->bool('connection.verify_tls', true),
             'version' => $this->settings->string('netbox.version'),

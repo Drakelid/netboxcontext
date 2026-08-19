@@ -1,6 +1,22 @@
 @extends('netboxcontext::layouts.app', ['pageTitle' => 'NetBox Context status', 'activeTab' => 'status'])
 
 @section('netbox-context-content')
+    @if($status['connection']['url'] === null || ! $status['connection']['token_configured'])
+        {{-- First thing an operator sees on a fresh install: where to connect NetBox. --}}
+        <div class="alert alert-warning">
+            <strong>NetBox is not connected yet.</strong>
+            No context is shown on device or port pages until the URL and an API token are configured.
+            @can('netbox-context.admin')
+                <a class="btn btn-primary btn-sm" style="margin-left: 8px;"
+                   href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::settings() }}">Connect NetBox</a>
+            @else
+                Ask a LibreNMS administrator to configure it.
+            @endcan
+        </div>
+    @endif
+
+    @include('netboxcontext::admin.partials.test-result')
+
     <div class="row">
         <div class="col-md-6">
             <div class="panel panel-default">

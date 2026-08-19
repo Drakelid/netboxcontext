@@ -42,6 +42,12 @@ final class PluginRoutes
         return self::to('mappings/interfaces', $query);
     }
 
+    /** The plugin's own settings page (GET); the same path saves it (POST). */
+    public static function settings(): string
+    {
+        return self::to('settings');
+    }
+
     public static function settingsUpdate(): string
     {
         return self::to('settings');

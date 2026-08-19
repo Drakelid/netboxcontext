@@ -5,6 +5,35 @@ All notable changes to LibreNMS NetBox Context are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-08-19
+
+### Added
+
+- **A settings page in the plugin's own UI**, at
+  `/plugin/netbox-context/settings` and as a *Settings* tab beside Status and
+  the mapping pages. NetBox can now be connected without going through
+  LibreNMS's plugin-admin screen: enter the URL and a read-only token and press
+  **Save and test**, which stores the credentials and runs the full connection
+  test in one action.
+- The connection form is a shared partial, so the same form appears on
+  LibreNMS's plugin-admin page; that panel now links to the full page for
+  everything else instead of duplicating it.
+- The status page leads with a **Connect NetBox** call to action while the
+  plugin is unconfigured, and tells non-administrators to ask an administrator.
+- The connection test result is rendered from a shared partial on both pages,
+  per check, with the failing endpoint named.
+
+### Fixed
+
+- **Saving one form no longer resets settings that live on another.** An
+  unchecked checkbox posts nothing, so a save that did not carry every checkbox
+  would have read them all as "off" — silently disabling matching, comparison
+  and display options. Each checkbox now posts a paired hidden `0`, and the
+  controller writes only the settings the submitted form actually carried.
+- `StatusService` exposes an explicit `token_configured` flag. The display
+  string it already returned is either "not configured" or "•••• configured",
+  and both contain the word "configured", so no view could test it correctly.
+
 ## [1.0.2] - 2026-08-19
 
 ### Fixed
@@ -144,6 +173,7 @@ modified and no foreign key is added to one.
   the plugin never widens what a user can see.
 - The API token is never rendered, logged, or returned to the browser.
 
+[1.1.0]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.1.0
 [1.0.2]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.2
 [1.0.1]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.0

@@ -37,6 +37,7 @@ Route::middleware([EnsurePluginEnabled::class, 'web', 'auth'])
         });
 
         Route::middleware('can:netbox-context.admin')->group(function (): void {
+            Route::get('settings', [SettingsController::class, 'show'])->name('settings');
             Route::post('settings', [SettingsController::class, 'update'])->name('settings.update');
             Route::post('settings/test', [SettingsController::class, 'test'])->name('settings.test');
             Route::delete('settings/token', [SettingsController::class, 'removeToken'])->name('settings.token.remove');

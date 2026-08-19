@@ -382,9 +382,26 @@ Setting these keeps credentials out of the database entirely, and means a
 database restore into another environment does not carry NetBox access with it.
 When the token comes from the environment, the settings page says so.
 
-### Settings page
+### Connecting NetBox from the UI
 
-Under **Plugins → netbox-context → Settings**:
+The plugin has its own settings page at **`/plugin/netbox-context/settings`**,
+reachable from the *Settings* tab next to Status and the mapping pages, and
+from the plugin's entry in the LibreNMS Plugins menu.
+
+Enter the NetBox URL and a read-only API token, then press **Save and test** —
+it stores the credentials and immediately runs the full connection test,
+reporting reachability, TLS, authentication and read access to each endpoint
+separately. Nothing is synchronised until that succeeds.
+
+The same connection form also appears on LibreNMS's own plugin-admin page
+(**Plugins → netbox-context → Settings**), so either route works.
+
+Both require the `netbox-context.admin` ability, which LibreNMS administrators
+and holders of `plugin.admin` inherit.
+
+### All settings
+
+Under either settings screen:
 
 - **Connection** — URL, API token, TLS verification, connect and request
   timeouts, API page size, retry attempts.

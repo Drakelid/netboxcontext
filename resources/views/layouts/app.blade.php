@@ -23,6 +23,11 @@
             <li @class(['active' => ($activeTab ?? '') === 'interfaces'])>
                 <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::interfaceMappings() }}">Interface mappings</a>
             </li>
+            @can('netbox-context.admin')
+                <li @class(['active' => ($activeTab ?? '') === 'settings'])>
+                    <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::settings() }}">Settings</a>
+                </li>
+            @endcan
         </ul>
 
         @if(session('netbox-context-status'))

@@ -24,12 +24,12 @@
     },
     "autoload": {
         "psr-4": {
-            "LibreNMS\Plugins\NetBoxContext\\": "src/"
+            "LibreNMS\\Plugins\\NetBoxContext\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "LibreNMS\Plugins\NetBoxContext\Tests\\": "tests/"
+            "LibreNMS\\Plugins\\NetBoxContext\\Tests\\": "tests/"
         }
     },
     "require-dev": {
@@ -52,7 +52,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "LibreNMS\Plugins\NetBoxContext\NetBoxContextServiceProvider"
+                "LibreNMS\\Plugins\\NetBoxContext\\NetBoxContextServiceProvider"
             ]
         }
     },

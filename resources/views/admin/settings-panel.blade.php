@@ -101,7 +101,7 @@
         </div>
     @endif
 
-    <form method="post" action="{{ route('netbox-context.settings.update') }}">
+    <form method="post" action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::settingsUpdate() }}">
         @csrf
 
         <fieldset>
@@ -188,24 +188,24 @@
     <hr>
 
     <div class="tw:flex tw:gap-2" style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <form method="post" action="{{ route('netbox-context.settings.test') }}">
+        <form method="post" action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::settingsTest() }}">
             @csrf
             <button class="btn btn-default" type="submit">Test connection</button>
         </form>
 
-        <form method="post" action="{{ route('netbox-context.sync') }}">
+        <form method="post" action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::sync() }}">
             @csrf
             <input name="scope" type="hidden" value="devices">
             <button class="btn btn-default" type="submit" @disabled(! $configured)>Sync devices now</button>
         </form>
 
-        <form method="post" action="{{ route('netbox-context.sync') }}">
+        <form method="post" action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::sync() }}">
             @csrf
             <input name="scope" type="hidden" value="interfaces">
             <button class="btn btn-default" type="submit" @disabled(! $configured)>Sync interfaces now</button>
         </form>
 
-        <form method="post" action="{{ route('netbox-context.settings.token.remove') }}"
+        <form method="post" action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::tokenRemove() }}"
               onsubmit="return confirm('Remove the stored NetBox API token?');">
             @csrf
             @method('DELETE')
@@ -216,8 +216,8 @@
     <hr>
 
     <p>
-        <a href="{{ route('netbox-context.status') }}">Status and synchronisation history</a> &middot;
-        <a href="{{ route('netbox-context.mappings.devices') }}">Device mappings</a> &middot;
-        <a href="{{ route('netbox-context.mappings.interfaces') }}">Interface mappings</a>
+        <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::status() }}">Status and synchronisation history</a> &middot;
+        <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::deviceMappings() }}">Device mappings</a> &middot;
+        <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::interfaceMappings() }}">Interface mappings</a>
     </p>
 </div>

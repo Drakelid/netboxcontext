@@ -74,7 +74,7 @@
                 <td>
                     @can('netbox-context.admin')
                         <form class="form-inline" method="post"
-                              action="{{ route('netbox-context.mappings.devices.store', $mapping->device_id) }}">
+                              action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::deviceMapping((int) $mapping->device_id) }}">
                             @csrf
                             <input class="form-control input-sm" name="netbox_device_id" type="number" min="1"
                                    placeholder="NetBox device id" style="width: 140px;" required>
@@ -82,7 +82,7 @@
                             <button class="btn btn-primary btn-sm" type="submit">Set</button>
                         </form>
                         @if($mapping->is_manual || $mapping->is_locked)
-                            <form method="post" action="{{ route('netbox-context.mappings.devices.destroy', $mapping->device_id) }}">
+                            <form method="post" action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::deviceMapping((int) $mapping->device_id) }}">
                                 @csrf
                                 @method('DELETE')
                                 <button class="btn btn-link btn-sm" type="submit">Clear manual mapping</button>

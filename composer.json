@@ -4,10 +4,10 @@
     "type": "library",
     "license": "GPL-3.0-or-later",
     "keywords": ["librenms", "plugin", "netbox", "dcim", "ipam", "network", "source-of-truth"],
-    "homepage": "https://github.com/Drakelid/librenms-netbox-context",
+    "homepage": "https://github.com/Drakelid/netboxcontext",
     "support": {
-        "issues": "https://github.com/Drakelid/librenms-netbox-context/issues",
-        "source": "https://github.com/Drakelid/librenms-netbox-context"
+        "issues": "https://github.com/Drakelid/netboxcontext/issues",
+        "source": "https://github.com/Drakelid/netboxcontext"
     },
     "authors": [
         {

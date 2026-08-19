@@ -8,6 +8,7 @@ use LibreNMS\Plugins\NetBoxContext\Http\Controllers\SettingsController;
 use LibreNMS\Plugins\NetBoxContext\Http\Controllers\StatusController;
 use LibreNMS\Plugins\NetBoxContext\Http\Controllers\SyncController;
 use LibreNMS\Plugins\NetBoxContext\Http\Middleware\EnsurePluginEnabled;
+use LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,10 +23,11 @@ use LibreNMS\Plugins\NetBoxContext\Http\Middleware\EnsurePluginEnabled;
 | is built from the configured base URL, which only an administrator can set.
 */
 
-$prefix = 'plugin/netbox-context';
-
+// Shared with Support\PluginRoutes, which every view uses to build links: the
+// views must not depend on named routes, because a cached route table would
+// make those names unresolvable and the menu hook renders on every page.
 Route::middleware([EnsurePluginEnabled::class, 'web', 'auth'])
-    ->prefix($prefix)
+    ->prefix(PluginRoutes::PREFIX)
     ->name('netbox-context.')
     ->group(function (): void {
         Route::middleware('can:netbox-context.view')->group(function (): void {

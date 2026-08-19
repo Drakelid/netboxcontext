@@ -66,7 +66,7 @@
                 <td>
                     @can('netbox-context.admin')
                         <form class="form-inline" method="post"
-                              action="{{ route('netbox-context.mappings.interfaces.store', $mapping->port_id) }}">
+                              action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::interfaceMapping((int) $mapping->port_id) }}">
                             @csrf
                             <input class="form-control input-sm" name="netbox_interface_id" type="number" min="1"
                                    placeholder="NetBox interface id" style="width: 150px;" required>
@@ -74,7 +74,7 @@
                             <button class="btn btn-primary btn-sm" type="submit">Set</button>
                         </form>
                         @if($mapping->is_manual || $mapping->is_locked)
-                            <form method="post" action="{{ route('netbox-context.mappings.interfaces.destroy', $mapping->port_id) }}">
+                            <form method="post" action="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::interfaceMapping((int) $mapping->port_id) }}">
                                 @csrf
                                 @method('DELETE')
                                 <button class="btn btn-link btn-sm" type="submit">Clear manual mapping</button>

@@ -15,13 +15,13 @@
 
         <ul class="nav nav-tabs" style="margin-bottom: 15px;">
             <li @class(['active' => ($activeTab ?? '') === 'status'])>
-                <a href="{{ route('netbox-context.status') }}">Status</a>
+                <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::status() }}">Status</a>
             </li>
             <li @class(['active' => ($activeTab ?? '') === 'devices'])>
-                <a href="{{ route('netbox-context.mappings.devices') }}">Device mappings</a>
+                <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::deviceMappings() }}">Device mappings</a>
             </li>
             <li @class(['active' => ($activeTab ?? '') === 'interfaces'])>
-                <a href="{{ route('netbox-context.mappings.interfaces') }}">Interface mappings</a>
+                <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::interfaceMappings() }}">Interface mappings</a>
             </li>
         </ul>
 

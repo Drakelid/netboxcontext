@@ -82,7 +82,7 @@
             @endif
 
             @can('netbox-context.admin')
-                <a href="{{ route('netbox-context.mappings.interfaces', ['device_id' => $context->deviceId]) }}">Map this interface manually</a>
+                <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::interfaceMappings(['device_id' => $context->deviceId]) }}">Map this interface manually</a>
             @endcan
         @else
             <table class="table table-condensed">

@@ -5,6 +5,28 @@ All notable changes to LibreNMS NetBox Context are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-08-19
+
+### Fixed
+
+- **Critical: every page of LibreNMS could return HTTP 500 after installing
+  the plugin.** LibreNMS includes each plugin's menu hook inside its global
+  navigation, so `resources/views/menu.blade.php` renders on every page. That
+  view resolved its link with a named route, and Laravel's `loadRoutesFrom()`
+  is a no-op when the route table is cached — so on any instance that had run
+  `artisan route:cache`, the plugin's route names did not exist and the view
+  threw `RouteNotFoundException` on every request. LibreNMS's per-hook
+  try/catch could not contain it, because the hook only returns a view name
+  and the render happens later.
+
+  Every plugin view now builds links through `Support\PluginRoutes`, which
+  uses `url()` and cannot throw. `routes/web.php` shares its path prefix, so
+  the two cannot drift apart. Three regression tests cover it: no view may
+  reference a named route, the menu view must render with no routes
+  registered, and every `PluginRoutes` URL must match a registered route path.
+
+  Recovery on an affected instance: `php artisan optimize:clear`.
+
 ## [1.0.0] - 2026-08-19
 
 First release. A read-only NetBox context and comparison integration for
@@ -91,4 +113,5 @@ modified and no foreign key is added to one.
   the plugin never widens what a user can see.
 - The API token is never rendered, logged, or returned to the browser.
 
-[1.0.0]: https://github.com/Drakelid/librenms-netbox-context/releases/tag/v1.0.0
+[1.0.1]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.1
+[1.0.0]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.0

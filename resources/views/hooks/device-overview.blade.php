@@ -87,7 +87,7 @@
 
                 @can('netbox-context.admin')
                     <p style="margin-top: 8px;">
-                        <a href="{{ route('netbox-context.mappings.devices') }}">Map this device manually</a>
+                        <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::deviceMappings() }}">Map this device manually</a>
                     </p>
                 @endcan
             </div>

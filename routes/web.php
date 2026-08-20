@@ -7,6 +7,7 @@ use LibreNMS\Plugins\NetBoxContext\Http\Controllers\MappingController;
 use LibreNMS\Plugins\NetBoxContext\Http\Controllers\SettingsController;
 use LibreNMS\Plugins\NetBoxContext\Http\Controllers\StatusController;
 use LibreNMS\Plugins\NetBoxContext\Http\Controllers\SyncController;
+use LibreNMS\Plugins\NetBoxContext\Http\Controllers\TopologyController;
 use LibreNMS\Plugins\NetBoxContext\Http\Middleware\EnsurePluginEnabled;
 use LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes;
 
@@ -34,6 +35,7 @@ Route::middleware([EnsurePluginEnabled::class, 'web', 'auth'])
             Route::get('status', StatusController::class)->name('status');
             Route::get('mappings/devices', [MappingController::class, 'devices'])->name('mappings.devices');
             Route::get('mappings/interfaces', [MappingController::class, 'interfaces'])->name('mappings.interfaces');
+            Route::get('topology', TopologyController::class)->name('topology');
         });
 
         Route::middleware('can:netbox-context.admin')->group(function (): void {

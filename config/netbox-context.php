@@ -87,9 +87,14 @@ return [
         'vlans' => true,
         'circuits' => true,
         'custom_fields' => true,
+        // NetBox cabling against LibreNMS's discovered LLDP/CDP neighbours.
+        'topology_drift' => true,
         // Empty means "show every custom field NetBox returned".
         'device_custom_fields' => [],
         'interface_custom_fields' => [],
         'max_tagged_vlans' => 40,
+        // A chassis switch has more cabled ports than belong on an overview
+        // panel; the list says so when it stops.
+        'max_connections' => 100,
     ],
 ];

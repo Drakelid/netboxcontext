@@ -17,15 +17,19 @@ use LibreNMS\Plugins\NetBoxContext\Models\NetBoxDevice;
 use LibreNMS\Plugins\NetBoxContext\Services\Comparison\ComparisonService;
 use LibreNMS\Plugins\NetBoxContext\Services\Matching\DeviceMatcher;
 use LibreNMS\Plugins\NetBoxContext\Services\SettingStore;
+use LibreNMS\Plugins\NetBoxContext\Services\Topology\TopologyDriftService;
 use LibreNMS\Plugins\NetBoxContext\Support\CustomFieldFormatter;
 use Throwable;
 
 /**
  * Assembles the device overview panel's data.
  *
- * Two indexed queries in the normal case: the mapping, and the cached NetBox
- * device. No NetBox call ever happens here — an outage shows as stale context,
- * not as a slow or broken LibreNMS page.
+ * Two indexed queries to resolve the device — the mapping, and the cached
+ * NetBox device — plus a fixed handful more for the connection list and the
+ * topology comparison when the device is matched and both are enabled. Every
+ * one of them is a batched read of a local table: no NetBox call ever happens
+ * here, so an outage shows as stale context, not as a slow or broken LibreNMS
+ * page.
  */
 class DeviceContextService implements DeviceContextProviderInterface
 {
@@ -34,6 +38,8 @@ class DeviceContextService implements DeviceContextProviderInterface
         private readonly FreshnessService $freshness,
         private readonly DeviceMatcher $matcher,
         private readonly SettingStore $settings,
+        private readonly ConnectionListService $connections,
+        private readonly TopologyDriftService $drift,
     ) {
     }
 
@@ -118,6 +124,8 @@ class DeviceContextService implements DeviceContextProviderInterface
             matchConfidence: $mapping->match_confidence,
             matchMethodLabel: $this->methodLabel($mapping->match_method),
             netboxUrl: $netbox->netbox_url,
+            connections: $this->connections->forNetBoxDevice($netbox->netbox_device_id),
+            drift: $this->drift->forDevice($device),
         );
     }
 

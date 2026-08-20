@@ -46,6 +46,7 @@
             'display.vlans' => 'VLAN information',
             'display.circuits' => 'Circuit information',
             'display.custom_fields' => 'Custom fields',
+            'display.topology_drift' => 'Topology comparison',
         ],
     ];
 
@@ -63,6 +64,7 @@
             'sync.stale_after_minutes' => 'Stale threshold (minutes)',
             'sync.chunk_size' => 'Database chunk size',
             'display.max_tagged_vlans' => 'Maximum tagged VLANs shown',
+            'display.max_connections' => 'Maximum connections shown',
         ],
     ];
 

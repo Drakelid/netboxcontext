@@ -58,6 +58,7 @@ class SettingsController extends Controller
         'display.vlans',
         'display.circuits',
         'display.custom_fields',
+        'display.topology_drift',
     ];
 
     /** Integer settings and their permitted range. */
@@ -72,6 +73,7 @@ class SettingsController extends Controller
         'sync.stale_after_minutes' => [1, 10080],
         'sync.chunk_size' => [50, 5000],
         'display.max_tagged_vlans' => [1, 500],
+        'display.max_connections' => [1, 1000],
     ];
 
     /** The plugin's own settings page. */

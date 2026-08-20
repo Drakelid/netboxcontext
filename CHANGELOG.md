@@ -5,6 +5,40 @@ All notable changes to LibreNMS NetBox Context are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **A connection list on the device context panel.** Every cabled interface of
+  the device, with the far-end device and interface, the remote site, and the
+  cable — the device's physical neighbours on one screen instead of one port
+  page at a time. The adjacency was already cached by the interface sync, so
+  this adds no NetBox traffic.
+- Far ends link into LibreNMS when the plugin has a resolved mapping for them
+  and out to NetBox otherwise. An ambiguous mapping links to neither.
+- Non-interface terminations (front port, rear port, circuit termination) are
+  described as what they are, and endpoints NetBox reported as a cable peer
+  rather than a traced path are labelled as such.
+- `display.max_connections` (default 100) caps the list; the panel states the
+  total whenever it truncates. The existing `display.connections` setting turns
+  the section off entirely.
+- **Topology drift.** NetBox's documented cabling compared against the
+  neighbours LibreNMS discovered over LLDP and CDP, on the device panel and on
+  a new **Topology** page at `/plugin/netbox-context/topology` covering every
+  matched device. Five verdicts — match, wrong neighbour, not in NetBox, not
+  discovered, not comparable — filterable on the page.
+- The comparison is deliberately asymmetric about evidence: a discovered
+  neighbour NetBox does not document is a warning, while a documented cable
+  LibreNMS has not seen is only a notice and carries the reason why (LLDP and
+  CDP only reveal peers that run them). Anything that cannot be judged is
+  reported as *not comparable* rather than counted as drift.
+- Every finding is anchored to a LibreNMS port with a resolved NetBox interface
+  mapping; cabled NetBox interfaces without one are counted and stated as
+  coverage instead of being dropped.
+- Reads LibreNMS's `links` table read-only, and reports itself unavailable when
+  that table is absent rather than reporting every cable as undiscovered.
+- `display.topology_drift` (default on) turns the whole comparison off.
+
 ## [1.1.0] - 2026-08-19
 
 ### Added

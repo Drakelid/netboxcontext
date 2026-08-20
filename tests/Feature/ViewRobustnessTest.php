@@ -79,6 +79,7 @@ class ViewRobustnessTest extends TestCase
             PluginRoutes::status(),
             PluginRoutes::deviceMappings(),
             PluginRoutes::interfaceMappings(),
+            PluginRoutes::topology(),
             PluginRoutes::settingsUpdate(),
             PluginRoutes::settingsTest(),
             PluginRoutes::tokenRemove(),

@@ -61,20 +61,25 @@ intent                          observation
 
 ## Overview
 
-The plugin adds two things to LibreNMS:
+The plugin adds three things to LibreNMS:
 
-- a **NetBox Device Context** panel on the device overview page;
-- a **NetBox Interface Context** tab on the port page.
+- a **NetBox Device Context** panel on the device overview page, including the
+  device's documented cabling and how it compares with what LibreNMS
+  discovered;
+- a **NetBox Interface Context** tab on the port page;
+- its own pages under **NetBox Context** in the navigation — status, device and
+  interface mappings, estate-wide **topology drift**, and settings.
 
-Both read from a local cache that a scheduled job keeps up to date. Opening a
-device page never calls NetBox, so a NetBox outage degrades the panel to
-"here is what we last knew, and how old it is" instead of slowing down or
+All of them read from a local cache that a scheduled job keeps up to date.
+Opening a device page never calls NetBox, so a NetBox outage degrades the panel
+to "here is what we last knew, and how old it is" instead of slowing down or
 breaking LibreNMS.
 
 Beyond mirroring NetBox fields, it compares the two systems and flags:
 
 - interface speed, MTU, description and administrative-state differences;
 - device hostname, management IP, serial, hardware and platform differences;
+- cabling that disagrees with the neighbours LibreNMS discovered;
 - interfaces present in LibreNMS but not documented in NetBox;
 - devices that cannot be matched to NetBox at all;
 - matches that are **ambiguous** — reported, never guessed;
@@ -640,6 +645,101 @@ Hostname checked         sw01.example.net
 Short hostname checked   sw01
 Management IP checked    10.20.40.12
 ```
+
+### Connections
+
+Below the context table, every cabled interface of the device as NetBox
+documents it — the device's physical neighbours on one screen, without opening
+a port at a time:
+
+```text
+Connections · 4 documented in NetBox
+
+Interface          Connects to                     Cable
+Te1/1/1            hgs-access-042 / Te1/1/2        FO-HGS-004821
+                   Haugesund Sentrum               Connected · smf-os2
+Te1/1/2            hgs-access-043 / Te1/1/2        FO-HGS-004822
+                   Haugesund Sentrum               Connected · smf-os2
+Te1/1/3            Rear port — ODF-01 / Port 18    FO-HGS-004823
+Te1/1/4            Circuit termination — HKF-38291 FO-HGS-004824
+```
+
+Details that matter:
+
+- **The far end links where it is most useful.** A neighbour this LibreNMS also
+  monitors links to its LibreNMS device page; one it does not links out to
+  NetBox. An *ambiguous* mapping links to neither — an unresolved match must
+  not become a confident link to one of its candidates.
+- **Only cabled interfaces appear.** An access switch with four uplinks shows
+  four rows, not forty-eight.
+- **Non-interface terminations are described, not flattened.** A patch panel is
+  named as a front or rear port, exactly as on the port tab.
+- **Cable peers are distinguished from traced paths.** When NetBox reports only
+  this cable's peer rather than tracing the whole path, the row says
+  `Cable peer — path not traced by NetBox`, because that endpoint is the near
+  side of a patch and not the far device.
+- **The list is capped** at `display.max_connections` (default 100) and states
+  the total when it truncates: `Showing 100 of 384 documented connections.`
+- **It costs three queries** regardless of port count — the interfaces, then
+  one batched lookup each for the far-end NetBox devices and their LibreNMS
+  mappings. Set `display.connections` to off to remove the section entirely.
+
+### Topology drift
+
+The cabling NetBox documents, held against the neighbours LibreNMS actually
+discovered over LLDP or CDP. It appears on the device panel and, for the whole
+estate, on the plugin's **Topology** page.
+
+```text
+Topology — NetBox ↔ discovered
+3 of 4 comparable links agree with NetBox.
+
+Interface   State               NetBox says              LibreNMS discovered
+Te1/1/3     ⚠ Wrong neighbour   hgs-access-043 / Te1/1/2 hgs-access-044 / Te1/1/2 (lldp)
+            NetBox documents a cable to hgs-access-043; LibreNMS discovered
+            hgs-access-044.
+```
+
+The five verdicts:
+
+| State | Meaning | Severity |
+|---|---|---|
+| ✓ Match | Both systems describe the same far end | — |
+| ⚠ Wrong neighbour | Both describe a far end and they disagree | warning |
+| ⚠ Not in NetBox | LibreNMS discovered a neighbour NetBox has no cable for | warning |
+| — Not discovered | NetBox documents a cable LibreNMS has not seen | notice |
+| — Not comparable | The far end could not be identified on both sides | — |
+
+**The categories are deliberately asymmetric, because the evidence is.** A
+neighbour LibreNMS has seen is proof a link exists. LibreNMS *not* seeing one
+proves almost nothing: LLDP and CDP only reveal peers that speak them, so a
+perfectly correct cable to a server, to a host with discovery disabled, or to a
+device this LibreNMS does not poll looks exactly like a missing one. That is
+why "not discovered" is a notice and carries its caveat in the UI, while
+"not in NetBox" is a warning.
+
+Rules that keep the output trustworthy:
+
+- **Every finding is anchored to a LibreNMS port with a resolved NetBox
+  interface mapping.** Without that anchor there is no honest way to say
+  "NetBox has no cable here" — only "we do not know which NetBox interface this
+  is", which is a mapping problem the plugin already reports on the mapping
+  pages. Cabled NetBox interfaces with no mapped port are counted and stated
+  (*"2 cabled NetBox interfaces could not be compared…"*), never silently
+  dropped.
+- **Far ends are compared by device id where possible**, falling back to
+  hostname only when one side is a device LibreNMS does not monitor. Two
+  devices sharing a hostname prefix do not become a match.
+- **Interface names are compared canonically**, so `Te1/1/2` against
+  `TenGigabitEthernet1/1/2` is agreement, not drift.
+- **Cables to patch panels and circuit terminations are not compared at all.**
+  No discovery protocol could ever confirm a rear port.
+- **Inactive link rows are ignored.** LibreNMS keeps them as history; they are
+  not a current observation, so they cannot contradict NetBox.
+- **Whole pages of devices cost a fixed set of queries**, not a set per device.
+
+Set `display.topology_drift` to off to remove the section and the page's
+findings entirely.
 
 ---
 

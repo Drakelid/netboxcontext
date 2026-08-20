@@ -111,6 +111,21 @@
                 </table>
             </div>
 
+            @if($context->hasConnections())
+                <div class="tw:px-4 tw:py-2">
+                    <strong class="text-muted">Connections</strong>
+                    <span class="text-muted"><small>&middot; {{ $context->connections->total }} documented in NetBox</small></span>
+                    @include('netboxcontext::components.connections', ['connections' => $context->connections])
+                </div>
+            @endif
+
+            @if($context->hasDrift())
+                <div class="tw:px-4 tw:py-2">
+                    <strong class="text-muted">Topology &mdash; NetBox &harr; discovered</strong>
+                    @include('netboxcontext::components.topology-drift', ['drift' => $context->drift])
+                </div>
+            @endif
+
             @if($context->customFields)
                 <div class="tw:px-4 tw:py-2">
                     <strong class="text-muted">Custom data</strong>

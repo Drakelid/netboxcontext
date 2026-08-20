@@ -11,6 +11,10 @@ namespace LibreNMS\Plugins\NetBoxContext\DTO;
  * ports, circuit terminations and patch panels are all normal — so the
  * termination type is always carried and the UI states it rather than
  * pretending every link lands on a router port.
+ *
+ * The same shape serves one port (the port tab) and every cabled port of a
+ * device (the device panel's connection list), so the local side is carried
+ * too: in a list, "which of our interfaces is this?" is the first column.
  */
 final readonly class ConnectionContext
 {
@@ -33,6 +37,20 @@ final readonly class ConnectionContext
         public ?int $localDeviceId = null,
         public ?string $localDeviceName = null,
         public ?string $localInterfaceName = null,
+        public ?string $localInterfaceUrl = null,
+        /**
+         * The LibreNMS device_id the far end is mapped to, when the plugin has
+         * one. Present so a connection list can link into LibreNMS rather than
+         * only out to NetBox — the far end of a cable is usually the next page
+         * an engineer wants.
+         */
+        public ?int $remoteLibrenmsDeviceId = null,
+        /**
+         * True when NetBox traced the whole path (connected_endpoints) rather
+         * than reporting only this cable's peer (link_peers). An untraced
+         * endpoint is the near side of a patch, not the far device.
+         */
+        public bool $traced = false,
     ) {
     }
 

@@ -42,6 +42,12 @@ final class PluginRoutes
         return self::to('mappings/interfaces', $query);
     }
 
+    /** @param  array<string, string|int|null>  $query */
+    public static function topology(array $query = []): string
+    {
+        return self::to('topology', $query);
+    }
+
     /** The plugin's own settings page (GET); the same path saves it (POST). */
     public static function settings(): string
     {

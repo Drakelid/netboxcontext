@@ -23,6 +23,9 @@
             <li @class(['active' => ($activeTab ?? '') === 'interfaces'])>
                 <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::interfaceMappings() }}">Interface mappings</a>
             </li>
+            <li @class(['active' => ($activeTab ?? '') === 'topology'])>
+                <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::topology() }}">Topology</a>
+            </li>
             @can('netbox-context.admin')
                 <li @class(['active' => ($activeTab ?? '') === 'settings'])>
                     <a href="{{ \LibreNMS\Plugins\NetBoxContext\Support\PluginRoutes::settings() }}">Settings</a>

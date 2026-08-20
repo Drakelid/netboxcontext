@@ -55,6 +55,25 @@ return new class extends Migration
             });
         }
 
+        // LibreNMS's discovered-neighbour table, written by LLDP/CDP discovery
+        // and only ever read by this plugin. Columns follow LibreNMS's own
+        // create_links_table migration.
+        if (! Schema::hasTable('links')) {
+            Schema::create('links', function (Blueprint $table): void {
+                $table->increments('id');
+                $table->boolean('active')->default(0);
+                $table->unsignedInteger('local_port_id')->nullable()->index();
+                $table->unsignedInteger('local_device_id')->default(0)->index();
+                $table->string('protocol', 11)->nullable();
+                $table->string('remote_hostname', 128)->nullable();
+                $table->unsignedInteger('remote_device_id')->default(0)->index();
+                $table->string('remote_port', 128)->nullable();
+                $table->unsignedInteger('remote_port_id')->nullable()->index();
+                $table->string('remote_platform', 256)->nullable();
+                $table->string('remote_version', 256)->nullable();
+            });
+        }
+
         if (! Schema::hasTable('users')) {
             Schema::create('users', function (Blueprint $table): void {
                 $table->increments('user_id');

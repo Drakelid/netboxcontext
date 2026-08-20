@@ -36,6 +36,17 @@ final readonly class DeviceContext
         public ?string $matchMethodLabel = null,
         public ?string $netboxUrl = null,
         public ?string $error = null,
+        /**
+         * The device's documented cabling. Empty whenever there is no matched
+         * NetBox device, so the view needs no separate "do we have a match?"
+         * test before rendering the section.
+         */
+        public ConnectionList $connections = new ConnectionList(),
+        /**
+         * How the documented cabling compares with what LibreNMS discovered.
+         * Unavailable rather than empty when the comparison could not run.
+         */
+        public TopologyDriftReport $drift = new TopologyDriftReport(),
     ) {
     }
 
@@ -47,6 +58,17 @@ final readonly class DeviceContext
     public function hasNetBoxDevice(): bool
     {
         return $this->netboxDevice !== null;
+    }
+
+    public function hasConnections(): bool
+    {
+        return ! $this->connections->isEmpty();
+    }
+
+    /** Only worth a panel section when there is something to show. */
+    public function hasDrift(): bool
+    {
+        return $this->drift->available && ! $this->drift->isEmpty();
     }
 
     /** @return array<int, ComparisonResult> */

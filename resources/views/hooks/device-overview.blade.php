@@ -1,3 +1,18 @@
+{{--
+    The panel arrives fully folded: the device page is scanned in seconds and
+    an engineer opens the one section they came for.
+
+    Folding is native <details>/<summary> — no JavaScript, no Bootstrap
+    collapse, nothing to break when LibreNMS changes its assets, and keyboard
+    and screen-reader behaviour comes free. Two consequences worth keeping:
+    `display: list-item` is restated on every summary because a CSS reset that
+    sets it to block silently removes the disclosure triangle, leaving a fold
+    nobody can tell is foldable; and every closed header carries a count, so
+    folding hides detail and never hides a disagreement.
+
+    State is not persisted between page loads — that would need JavaScript and
+    somewhere to keep it.
+--}}
 @php
     /** @var \LibreNMS\Plugins\NetBoxContext\DTO\DeviceContext $context */
     $netbox = $context->netboxDevice;
@@ -20,6 +35,17 @@
         'OOB IP' => $netbox->oob_ip,
         'Platform' => $netbox->platform,
     ], fn ($value) => $value !== null && $value !== '');
+
+    // Every section is closed on arrival, so each closed header has to carry
+    // enough to decide whether opening it is worth it — and, where the section
+    // reports a disagreement, how many. Folding must hide detail, never signal.
+    $detailsSummary = $netbox === null ? null : implode(' · ', array_filter([
+        $netbox->status,
+        $netbox->site_name,
+    ]));
+
+    $mismatches = count($context->mismatches());
+    $driftFindings = count($context->drift->drift());
 @endphp
 
 <div class="overview-panel tw:mb-5">
@@ -92,8 +118,14 @@
                 @endcan
             </div>
         @else
-            <div class="tw:px-4 tw:py-2">
-                <table class="table table-condensed" style="margin-bottom: 0;">
+            <details class="tw:px-4 tw:py-2">
+                <summary style="cursor: pointer; display: list-item;">
+                    <strong class="text-muted">Device details</strong>
+                    @if($detailsSummary)
+                        <span class="text-muted"><small>&middot; {{ $detailsSummary }}</small></span>
+                    @endif
+                </summary>
+                <table class="table table-condensed" style="margin: 8px 0 0;">
                     <tbody>
                     @foreach($rows as $label => $value)
                         <tr>
@@ -109,35 +141,64 @@
                     @endif
                     </tbody>
                 </table>
-            </div>
+            </details>
 
             @if($context->hasConnections())
-                <div class="tw:px-4 tw:py-2">
-                    <strong class="text-muted">Connections</strong>
-                    <span class="text-muted"><small>&middot; {{ $context->connections->total }} documented in NetBox</small></span>
-                    @include('netboxcontext::components.connections', ['connections' => $context->connections])
-                </div>
+                <details class="tw:px-4 tw:py-2">
+                    <summary style="cursor: pointer; display: list-item;">
+                        <strong class="text-muted">Connections</strong>
+                        <span class="text-muted"><small>&middot; {{ $context->connections->total }} documented in NetBox</small></span>
+                    </summary>
+                    <div style="margin-top: 8px;">
+                        @include('netboxcontext::components.connections', ['connections' => $context->connections])
+                    </div>
+                </details>
             @endif
 
             @if($context->hasDrift())
-                <div class="tw:px-4 tw:py-2">
-                    <strong class="text-muted">Topology &mdash; NetBox &harr; discovered</strong>
-                    @include('netboxcontext::components.topology-drift', ['drift' => $context->drift])
-                </div>
+                <details class="tw:px-4 tw:py-2">
+                    <summary style="cursor: pointer; display: list-item;">
+                        <strong class="text-muted">Topology &mdash; NetBox &harr; discovered</strong>
+                        {{-- The count rides on the closed header: a folded --}}
+                        {{-- section must not be able to hide a disagreement. --}}
+                        @if($driftFindings)
+                            <span class="text-warning"><small>&middot; {{ "\u{26A0}" }} {{ $driftFindings }} {{ \Illuminate\Support\Str::plural('finding', $driftFindings) }}</small></span>
+                        @elseif($context->drift->summary())
+                            <span class="text-muted"><small>&middot; {{ $context->drift->summary() }}</small></span>
+                        @endif
+                    </summary>
+                    <div style="margin-top: 8px;">
+                        @include('netboxcontext::components.topology-drift', ['drift' => $context->drift])
+                    </div>
+                </details>
             @endif
 
             @if($context->customFields)
-                <div class="tw:px-4 tw:py-2">
-                    <strong class="text-muted">Custom data</strong>
-                    @include('netboxcontext::components.custom-fields', ['fields' => $context->customFields])
-                </div>
+                <details class="tw:px-4 tw:py-2">
+                    <summary style="cursor: pointer; display: list-item;">
+                        <strong class="text-muted">Custom data</strong>
+                        <span class="text-muted"><small>&middot; {{ count($context->customFields) }} {{ \Illuminate\Support\Str::plural('field', count($context->customFields)) }}</small></span>
+                    </summary>
+                    <div style="margin-top: 8px;">
+                        @include('netboxcontext::components.custom-fields', ['fields' => $context->customFields])
+                    </div>
+                </details>
             @endif
 
             @if($context->comparisons)
-                <div class="tw:px-4 tw:py-2">
-                    <strong class="text-muted">NetBox &harr; LibreNMS</strong>
-                    @include('netboxcontext::components.comparison', ['comparisons' => $context->comparisons])
-                </div>
+                <details class="tw:px-4 tw:py-2">
+                    <summary style="cursor: pointer; display: list-item;">
+                        <strong class="text-muted">NetBox &harr; LibreNMS</strong>
+                        @if($mismatches)
+                            <span class="text-warning"><small>&middot; {{ "\u{26A0}" }} {{ $mismatches }} {{ \Illuminate\Support\Str::plural('mismatch', $mismatches) }}</small></span>
+                        @else
+                            <span class="text-muted"><small>&middot; {{ "\u{2713}" }} all {{ count($context->comparisons) }} compared fields match</small></span>
+                        @endif
+                    </summary>
+                    <div style="margin-top: 8px;">
+                        @include('netboxcontext::components.comparison', ['comparisons' => $context->comparisons])
+                    </div>
+                </details>
             @endif
 
             @if($context->matchMethodLabel)

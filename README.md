@@ -622,6 +622,31 @@ the username.
 
 ## Device context panel
 
+**The panel arrives fully folded.** A device page is scanned in seconds, so
+every section — device details, connections, topology, custom data and the
+comparison — is a fold that starts closed, and an engineer opens the one they
+came for:
+
+```text
+┌─────────────── NetBox Device Context ────────────────┐
+│ ▸ Device details · Active · Haugesund                │
+│ ▸ Connections · 4 documented in NetBox               │
+│ ▸ Topology — NetBox ↔ discovered · ⚠ 1 finding       │
+│ ▸ NetBox ↔ LibreNMS · ⚠ 2 mismatches                 │
+│ Last NetBox sync: 2 minutes ago     [Open in NetBox] │
+└──────────────────────────────────────────────────────┘
+```
+
+Every closed header carries a count, so **folding hides detail and never hides
+a disagreement** — a shut comparison section still says `⚠ 2 mismatches`. The
+folds are native `<details>` elements: no JavaScript, no Bootstrap collapse,
+keyboard and screen-reader behaviour straight from the browser, and the content
+stays in the document so find-in-page still reaches it. Open/closed state is not
+remembered between page loads.
+
+Unmatched, ambiguous and error states are never folded — when something is
+wrong, the panel says so on arrival.
+
 Shows only fields NetBox actually has — no rows of dashes. Includes status,
 site, location, role, tenant, manufacturer, model, serial, asset tag, rack and
 position, primary and OOB IP, platform, tags, selected custom fields, an

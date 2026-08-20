@@ -7,6 +7,23 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **The device context panel now arrives fully folded.** Every section —
+  device details, connections, topology, custom data and the comparison — is a
+  native `<details>` fold that starts closed, so the panel costs a few lines on
+  a device page an engineer scans in seconds and they open the one section they
+  came for.
+- Each closed header carries a count, so folding hides detail and never hides a
+  disagreement: the comparison header reads `⚠ 2 mismatches` while shut, and the
+  topology header `⚠ 1 finding`.
+- No JavaScript and no Bootstrap collapse is involved, so keyboard and
+  screen-reader behaviour comes from the browser and nothing breaks when
+  LibreNMS changes its assets. Open/closed state is not remembered between page
+  loads.
+
+## [1.2.0] - 2026-08-20
+
 ### Added
 
 - **A connection list on the device context panel.** Every cabled interface of
@@ -207,6 +224,7 @@ modified and no foreign key is added to one.
   the plugin never widens what a user can see.
 - The API token is never rendered, logged, or returned to the browser.
 
+[1.2.0]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.1.0
 [1.0.2]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.2
 [1.0.1]: https://github.com/Drakelid/netboxcontext/releases/tag/v1.0.1

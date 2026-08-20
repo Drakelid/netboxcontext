@@ -108,6 +108,32 @@ class ContextPanelTest extends TestCase
         $this->assertStringContainsString('Haugesund', $html);
     }
 
+    public function test_every_panel_section_arrives_folded(): void
+    {
+        $device = $this->matchedDevice();
+
+        $html = $this->renderDeviceOverview($device);
+
+        $this->assertStringContainsString('<details', $html);
+        // `open` on any section would defeat the point of arriving folded.
+        $this->assertStringNotContainsString('<details open', $html);
+        // Folded, not omitted: the content is in the document, just closed, so
+        // browser find-in-page and screen readers still reach it.
+        $this->assertStringContainsString('Haugesund', $html);
+    }
+
+    public function test_a_folded_section_still_announces_a_mismatch(): void
+    {
+        // Serials are compared exactly, so this is an unambiguous mismatch.
+        $device = $this->matchedDevice(['serial' => 'NOT-THE-SAME-SERIAL']);
+
+        $html = $this->renderDeviceOverview($device);
+
+        // The count rides on the closed header. Folding may hide detail; it may
+        // never hide the fact that the two systems disagree.
+        $this->assertStringContainsString("\u{26A0} 1 mismatch", $html);
+    }
+
     public function test_netbox_text_is_escaped_and_never_rendered_as_markup(): void
     {
         $device = $this->matchedDevice([
